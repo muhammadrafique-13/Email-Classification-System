@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Email Classifier System</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+            background: #f1f3f4;
+        }
+
+        /* Top bar (Gmail style) */
+        .header {
+            background: #fff;
+            padding: 15px 20px;
+            font-size: 20px;
+            font-weight: bold;
+            box-shadow: 0 1px 5px rgba(0,0,0,0.1);
+        }
+
+        /* Container */
+        .container {
+            width: 600px;
+            margin: 50px auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        textarea {
+            height: 180px;
+            resize: none;
+        }
+
+        button {
+            margin-top: 15px;
+            width: 100%;
+            padding: 12px;
+            background: #1a73e8;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1558b0;
+        }
+
+        /* INPUT WRAPPER */
+        .input-box {
+            position: relative;
+            margin-top: 10px;
+        }
+
+        /* CLEAR BUTTON (X ICON) */
+        .clear-btn {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            font-size: 16px;
+            color: #888;
+            user-select: none;
+        }
+
+        .clear-btn:hover {
+            color: red;
+        }
+
+        /* textarea X adjustment */
+        .textarea-btn {
+            top: 25px;
+        }
+
+        /* 🔔 Toast Notification */
+        .toast {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            border-radius: 8px;
+            padding: 12px;
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1;
+            font-size: 16px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .toast.show {
+            visibility: visible;
+            animation: fadein 0.5s, fadeout 0.5s 2.5s;
+        }
+
+        @keyframes fadein {
+            from {top: 0; opacity: 0;}
+            to {top: 20px; opacity: 1;}
+        }
+
+        @keyframes fadeout {
+            from {opacity: 1;}
+            to {opacity: 0;}
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="header">
+    Email Classifier System 📃
+</div>
+
+<div class="container">
+
+    <form id="emailForm">
+
+        <!-- SUBJECT -->
+        <div class="input-box">
+            <input type="text" id="subject" placeholder="Subject">
+            <span class="clear-btn" onclick="clearField('subject')">✖</span>
+        </div>
+
+        <!-- BODY -->
+        <div class="input-box">
+            <textarea id="body" placeholder="Write your email body..."></textarea>
+            <span class="clear-btn textarea-btn" onclick="clearField('body')">✖</span>
+        </div>
+
+        <button type="submit">Check Category</button>
+
+    </form>
+
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast"></div>
+
+<script>
+
+document.getElementById("emailForm").addEventListener("submit", async function(e){
+    e.preventDefault();
+
+    let subject = document.getElementById("subject").value;
+    let body = document.getElementById("body").value;
+
+    let formData = new FormData();
+    formData.append("subject", subject);
+    formData.append("body", body);
+
+    let response = await fetch("/predict", {
+        method: "POST",
+        body: formData
+    });
+
+    let data = await response.json();
+
+    showToast("🔔 " + data.result);
+});
+
+/* CLEAR FUNCTION */
+function clearField(id){
+    document.getElementById(id).value = "";
+}
+
+/* TOAST */
+function showToast(message){
+    let toast = document.getElementById("toast");
+    toast.innerText = message;
+    toast.className = "toast show";
+
+    setTimeout(() => {
+        toast.className = "toast";
+    }, 3000);
+}
+
+</script>
+
+</body>
+</html>
